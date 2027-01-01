@@ -1,0 +1,16 @@
+# Replaces .gitignore for publishing, so its entries are repeated.
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+coverage/
+/pubspec.lock
+/doc/api/
+node_modules/
+*.iml
+.idea/
+.vscode/
+.DS_Store
+
+# Only for the repository.
+/.github/

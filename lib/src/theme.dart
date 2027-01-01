@@ -49,18 +49,18 @@ class StreamingMarkdownTheme extends ThemeExtension<StreamingMarkdownTheme> {
     final scheme = theme.colorScheme;
     final textTheme = theme.textTheme;
     final isDark = theme.brightness == Brightness.dark;
-    final baseBody = textTheme.bodyMedium ??
-        TextStyle(fontSize: 15, height: 1.5, color: scheme.onSurface);
+    final baseBody =
+        textTheme.bodyMedium ?? TextStyle(fontSize: 15, height: 1.5, color: scheme.onSurface);
     final bodyColor = baseBody.color ?? scheme.onSurface;
-    final codeBg =
-        isDark ? scheme.surfaceContainerHigh : scheme.surfaceContainerHighest;
-    final headerBg =
-        isDark ? scheme.surfaceContainerHighest : scheme.surfaceContainer;
+    final codeBg = isDark ? scheme.surfaceContainerHigh : scheme.surfaceContainerHighest;
+    final headerBg = isDark ? scheme.surfaceContainerHighest : scheme.surfaceContainer;
     final subtleBorder = scheme.outlineVariant;
     final tintBg = scheme.surfaceContainerLow;
 
     final mono = TextStyle(
       fontFamily: 'monospace',
+      // Apple and Windows have no font called monospace.
+      fontFamilyFallback: const <String>['Menlo', 'Consolas', 'Courier New', 'Courier'],
       fontSize: (baseBody.fontSize ?? 15) * 0.9,
       height: 1.45,
       color: scheme.onSurface,
@@ -156,8 +156,7 @@ class StreamingMarkdownTheme extends ThemeExtension<StreamingMarkdownTheme> {
       return override;
     }
     final theme = Theme.of(context);
-    return theme.extension<StreamingMarkdownTheme>() ??
-        StreamingMarkdownTheme.fromTheme(theme);
+    return theme.extension<StreamingMarkdownTheme>() ?? StreamingMarkdownTheme.fromTheme(theme);
   }
 
   /// Text style applied to paragraphs.
@@ -285,26 +284,19 @@ class StreamingMarkdownTheme extends ThemeExtension<StreamingMarkdownTheme> {
       paragraphStyle: paragraphStyle ?? this.paragraphStyle,
       headingStyles: headingStyles ?? this.headingStyles,
       inlineCodeStyle: inlineCodeStyle ?? this.inlineCodeStyle,
-      inlineCodeBackgroundColor:
-          inlineCodeBackgroundColor ?? this.inlineCodeBackgroundColor,
+      inlineCodeBackgroundColor: inlineCodeBackgroundColor ?? this.inlineCodeBackgroundColor,
       linkStyle: linkStyle ?? this.linkStyle,
       codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
-      codeBlockBackgroundColor:
-          codeBlockBackgroundColor ?? this.codeBlockBackgroundColor,
+      codeBlockBackgroundColor: codeBlockBackgroundColor ?? this.codeBlockBackgroundColor,
       codeBlockHeaderColor: codeBlockHeaderColor ?? this.codeBlockHeaderColor,
-      codeBlockHeaderTextStyle:
-          codeBlockHeaderTextStyle ?? this.codeBlockHeaderTextStyle,
+      codeBlockHeaderTextStyle: codeBlockHeaderTextStyle ?? this.codeBlockHeaderTextStyle,
       codeBlockBorderColor: codeBlockBorderColor ?? this.codeBlockBorderColor,
-      codeBlockBorderRadius:
-          codeBlockBorderRadius ?? this.codeBlockBorderRadius,
+      codeBlockBorderRadius: codeBlockBorderRadius ?? this.codeBlockBorderRadius,
       codeBlockPadding: codeBlockPadding ?? this.codeBlockPadding,
-      blockquoteBorderColor:
-          blockquoteBorderColor ?? this.blockquoteBorderColor,
-      blockquoteBackgroundColor:
-          blockquoteBackgroundColor ?? this.blockquoteBackgroundColor,
+      blockquoteBorderColor: blockquoteBorderColor ?? this.blockquoteBorderColor,
+      blockquoteBackgroundColor: blockquoteBackgroundColor ?? this.blockquoteBackgroundColor,
       blockquoteTextStyle: blockquoteTextStyle ?? this.blockquoteTextStyle,
-      tableHeaderBackgroundColor:
-          tableHeaderBackgroundColor ?? this.tableHeaderBackgroundColor,
+      tableHeaderBackgroundColor: tableHeaderBackgroundColor ?? this.tableHeaderBackgroundColor,
       tableBorderColor: tableBorderColor ?? this.tableBorderColor,
       tableHeaderStyle: tableHeaderStyle ?? this.tableHeaderStyle,
       tableCellStyle: tableCellStyle ?? this.tableCellStyle,
@@ -338,40 +330,36 @@ class StreamingMarkdownTheme extends ThemeExtension<StreamingMarkdownTheme> {
             other.headingStyleFor(level),
     };
     return StreamingMarkdownTheme(
-      paragraphStyle: TextStyle.lerp(paragraphStyle, other.paragraphStyle, t) ??
-          other.paragraphStyle,
+      paragraphStyle:
+          TextStyle.lerp(paragraphStyle, other.paragraphStyle, t) ?? other.paragraphStyle,
       headingStyles: lerpedHeadings,
       inlineCodeStyle:
-          TextStyle.lerp(inlineCodeStyle, other.inlineCodeStyle, t) ??
-              other.inlineCodeStyle,
+          TextStyle.lerp(inlineCodeStyle, other.inlineCodeStyle, t) ?? other.inlineCodeStyle,
       inlineCodeBackgroundColor: Color.lerp(
             inlineCodeBackgroundColor,
             other.inlineCodeBackgroundColor,
             t,
           ) ??
           other.inlineCodeBackgroundColor,
-      linkStyle:
-          TextStyle.lerp(linkStyle, other.linkStyle, t) ?? other.linkStyle,
-      codeBlockStyle: TextStyle.lerp(codeBlockStyle, other.codeBlockStyle, t) ??
-          other.codeBlockStyle,
+      linkStyle: TextStyle.lerp(linkStyle, other.linkStyle, t) ?? other.linkStyle,
+      codeBlockStyle:
+          TextStyle.lerp(codeBlockStyle, other.codeBlockStyle, t) ?? other.codeBlockStyle,
       codeBlockBackgroundColor: Color.lerp(
             codeBlockBackgroundColor,
             other.codeBlockBackgroundColor,
             t,
           ) ??
           other.codeBlockBackgroundColor,
-      codeBlockHeaderColor:
-          Color.lerp(codeBlockHeaderColor, other.codeBlockHeaderColor, t) ??
-              other.codeBlockHeaderColor,
+      codeBlockHeaderColor: Color.lerp(codeBlockHeaderColor, other.codeBlockHeaderColor, t) ??
+          other.codeBlockHeaderColor,
       codeBlockHeaderTextStyle: TextStyle.lerp(
             codeBlockHeaderTextStyle,
             other.codeBlockHeaderTextStyle,
             t,
           ) ??
           other.codeBlockHeaderTextStyle,
-      codeBlockBorderColor:
-          Color.lerp(codeBlockBorderColor, other.codeBlockBorderColor, t) ??
-              other.codeBlockBorderColor,
+      codeBlockBorderColor: Color.lerp(codeBlockBorderColor, other.codeBlockBorderColor, t) ??
+          other.codeBlockBorderColor,
       codeBlockBorderRadius: BorderRadius.lerp(
             codeBlockBorderRadius,
             other.codeBlockBorderRadius,
@@ -379,20 +367,17 @@ class StreamingMarkdownTheme extends ThemeExtension<StreamingMarkdownTheme> {
           ) ??
           other.codeBlockBorderRadius,
       codeBlockPadding:
-          EdgeInsets.lerp(codeBlockPadding, other.codeBlockPadding, t) ??
-              other.codeBlockPadding,
-      blockquoteBorderColor:
-          Color.lerp(blockquoteBorderColor, other.blockquoteBorderColor, t) ??
-              other.blockquoteBorderColor,
+          EdgeInsets.lerp(codeBlockPadding, other.codeBlockPadding, t) ?? other.codeBlockPadding,
+      blockquoteBorderColor: Color.lerp(blockquoteBorderColor, other.blockquoteBorderColor, t) ??
+          other.blockquoteBorderColor,
       blockquoteBackgroundColor: Color.lerp(
             blockquoteBackgroundColor,
             other.blockquoteBackgroundColor,
             t,
           ) ??
           other.blockquoteBackgroundColor,
-      blockquoteTextStyle:
-          TextStyle.lerp(blockquoteTextStyle, other.blockquoteTextStyle, t) ??
-              other.blockquoteTextStyle,
+      blockquoteTextStyle: TextStyle.lerp(blockquoteTextStyle, other.blockquoteTextStyle, t) ??
+          other.blockquoteTextStyle,
       tableHeaderBackgroundColor: Color.lerp(
             tableHeaderBackgroundColor,
             other.tableHeaderBackgroundColor,
@@ -400,29 +385,22 @@ class StreamingMarkdownTheme extends ThemeExtension<StreamingMarkdownTheme> {
           ) ??
           other.tableHeaderBackgroundColor,
       tableBorderColor:
-          Color.lerp(tableBorderColor, other.tableBorderColor, t) ??
-              other.tableBorderColor,
+          Color.lerp(tableBorderColor, other.tableBorderColor, t) ?? other.tableBorderColor,
       tableHeaderStyle:
-          TextStyle.lerp(tableHeaderStyle, other.tableHeaderStyle, t) ??
-              other.tableHeaderStyle,
-      tableCellStyle: TextStyle.lerp(tableCellStyle, other.tableCellStyle, t) ??
-          other.tableCellStyle,
+          TextStyle.lerp(tableHeaderStyle, other.tableHeaderStyle, t) ?? other.tableHeaderStyle,
+      tableCellStyle:
+          TextStyle.lerp(tableCellStyle, other.tableCellStyle, t) ?? other.tableCellStyle,
       tableCellPadding:
-          EdgeInsets.lerp(tableCellPadding, other.tableCellPadding, t) ??
-              other.tableCellPadding,
-      dividerColor:
-          Color.lerp(dividerColor, other.dividerColor, t) ?? other.dividerColor,
+          EdgeInsets.lerp(tableCellPadding, other.tableCellPadding, t) ?? other.tableCellPadding,
+      dividerColor: Color.lerp(dividerColor, other.dividerColor, t) ?? other.dividerColor,
       dividerThickness:
-          lerpDouble(dividerThickness, other.dividerThickness, t) ??
-              other.dividerThickness,
-      blockSpacing:
-          lerpDouble(blockSpacing, other.blockSpacing, t) ?? other.blockSpacing,
-      listItemSpacing: lerpDouble(listItemSpacing, other.listItemSpacing, t) ??
-          other.listItemSpacing,
-      listIndent:
-          lerpDouble(listIndent, other.listIndent, t) ?? other.listIndent,
-      copyButtonColor: Color.lerp(copyButtonColor, other.copyButtonColor, t) ??
-          other.copyButtonColor,
+          lerpDouble(dividerThickness, other.dividerThickness, t) ?? other.dividerThickness,
+      blockSpacing: lerpDouble(blockSpacing, other.blockSpacing, t) ?? other.blockSpacing,
+      listItemSpacing:
+          lerpDouble(listItemSpacing, other.listItemSpacing, t) ?? other.listItemSpacing,
+      listIndent: lerpDouble(listIndent, other.listIndent, t) ?? other.listIndent,
+      copyButtonColor:
+          Color.lerp(copyButtonColor, other.copyButtonColor, t) ?? other.copyButtonColor,
       copyLabel: t < 0.5 ? copyLabel : other.copyLabel,
       copiedLabel: t < 0.5 ? copiedLabel : other.copiedLabel,
     );

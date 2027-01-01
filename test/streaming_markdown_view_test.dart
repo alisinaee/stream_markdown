@@ -8,8 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_markdown/stream_markdown.dart';
 
 void main() {
-  testWidgets('streams headings, lists, quotes, tables, and links',
-      (tester) async {
+  testWidgets('streams headings, lists, quotes, tables, and links', (tester) async {
     final controller = StreamingMarkdownController();
     addTearDown(controller.dispose);
     String? tappedUrl;
@@ -78,8 +77,7 @@ void main() {
     expect(tappedUrl, 'https://example.com/docs');
   });
 
-  testWidgets('renders custom GenUI tool card via MarkdownBlockRegistry',
-      (tester) async {
+  testWidgets('renders custom GenUI tool card via MarkdownBlockRegistry', (tester) async {
     final controller = StreamingMarkdownController();
     addTearDown(controller.dispose);
     final registry = MarkdownBlockRegistry(
@@ -87,9 +85,7 @@ void main() {
         'tool': (context, block, theme) => Card(
               key: const ValueKey<String>('tool-card'),
               child: Text(
-                block.isComplete
-                    ? 'done:${block.code}'
-                    : 'loading:${block.code}',
+                block.isComplete ? 'done:${block.code}' : 'loading:${block.code}',
               ),
             ),
       },
@@ -116,8 +112,7 @@ void main() {
     expect(find.text('done:run_tests'), findsOneWidget);
   });
 
-  testWidgets('code block Copy button writes clipboard and calls onCopy',
-      (tester) async {
+  testWidgets('code block Copy button writes clipboard and calls onCopy', (tester) async {
     String? clipboardText;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -130,8 +125,7 @@ void main() {
       },
     );
     addTearDown(() {
-      tester.binding.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, null);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null);
     });
 
     final controller = StreamingMarkdownController(
@@ -166,8 +160,7 @@ void main() {
     expect(find.text('Copy'), findsOneWidget);
   });
 
-  testWidgets('keeps frozen block widget subtree stable across appends',
-      (tester) async {
+  testWidgets('keeps frozen block widget subtree stable across appends', (tester) async {
     final controller = StreamingMarkdownController();
     addTearDown(controller.dispose);
     var customBuilds = 0;

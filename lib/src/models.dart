@@ -59,8 +59,7 @@ final class BoldToken extends InlineSpanToken {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is BoldToken && listEquals(other.children, children);
+      identical(this, other) || other is BoldToken && listEquals(other.children, children);
 
   @override
   int get hashCode => Object.hash(BoldToken, Object.hashAll(children));
@@ -83,8 +82,7 @@ final class ItalicToken extends InlineSpanToken {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ItalicToken && listEquals(other.children, children);
+      identical(this, other) || other is ItalicToken && listEquals(other.children, children);
 
   @override
   int get hashCode => Object.hash(ItalicToken, Object.hashAll(children));
@@ -107,8 +105,7 @@ final class StrikethroughToken extends InlineSpanToken {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StrikethroughToken && listEquals(other.children, children);
+      identical(this, other) || other is StrikethroughToken && listEquals(other.children, children);
 
   @override
   int get hashCode => Object.hash(StrikethroughToken, Object.hashAll(children));
@@ -140,6 +137,32 @@ final class InlineCodeToken extends InlineSpanToken {
   String toString() => 'InlineCodeToken($text)';
 }
 
+/// Image inline token. The view shows [alt] unless you give it an image builder.
+@immutable
+final class ImageToken extends InlineSpanToken {
+  /// Creates an image token with the text [alt] and the source [url].
+  const ImageToken({required this.alt, required this.url});
+
+  /// The text between the brackets.
+  final String alt;
+
+  /// The image source, exactly as written.
+  final String url;
+
+  @override
+  String get plainText => alt;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) || other is ImageToken && other.alt == alt && other.url == url;
+
+  @override
+  int get hashCode => Object.hash(ImageToken, alt, url);
+
+  @override
+  String toString() => 'ImageToken(alt: $alt, url: $url)';
+}
+
 /// Hyperlink inline token with display [children] and target [url].
 @immutable
 final class LinkToken extends InlineSpanToken {
@@ -161,9 +184,7 @@ final class LinkToken extends InlineSpanToken {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is LinkToken &&
-          other.url == url &&
-          listEquals(other.children, children);
+      other is LinkToken && other.url == url && listEquals(other.children, children);
 
   @override
   int get hashCode => Object.hash(LinkToken, url, Object.hashAll(children));
@@ -180,6 +201,8 @@ final class ListItem {
     required this.spans,
     this.checked,
     this.indent = 0,
+    this.number,
+    this.children = const <MarkdownBlock>[],
   });
 
   /// Parsed inline spans for this item.
@@ -191,20 +214,29 @@ final class ListItem {
   /// Zero-based nesting level derived from leading indentation.
   final int indent;
 
+  /// The number shown before an ordered item, or `null` for a bullet or a task.
+  final int? number;
+
+  /// Blocks inside the item after its first paragraph, such as a fenced code block.
+  final List<MarkdownBlock> children;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ListItem &&
           other.checked == checked &&
           other.indent == indent &&
-          listEquals(other.spans, spans);
+          other.number == number &&
+          listEquals(other.spans, spans) &&
+          listEquals(other.children, children);
 
   @override
-  int get hashCode => Object.hash(checked, indent, Object.hashAll(spans));
+  int get hashCode =>
+      Object.hash(checked, indent, number, Object.hashAll(spans), Object.hashAll(children));
 
   @override
-  String toString() =>
-      'ListItem(indent: $indent, checked: $checked, spans: $spans)';
+  String toString() => 'ListItem(indent: $indent, checked: $checked, number: $number, '
+      'spans: $spans, children: $children)';
 }
 
 /// Base class for all block-level Markdown AST nodes.
@@ -308,8 +340,7 @@ final class ParagraphBlock extends MarkdownBlock {
           listEquals(other.spans, spans);
 
   @override
-  int get hashCode =>
-      Object.hash(ParagraphBlock, id, raw, isComplete, Object.hashAll(spans));
+  int get hashCode => Object.hash(ParagraphBlock, id, raw, isComplete, Object.hashAll(spans));
 }
 
 /// Fenced code block (```` ``` ```` or `~~~`).
@@ -558,10 +589,7 @@ final class DividerBlock extends MarkdownBlock {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is DividerBlock &&
-          other.id == id &&
-          other.raw == raw &&
-          other.isComplete == isComplete;
+      other is DividerBlock && other.id == id && other.raw == raw && other.isComplete == isComplete;
 
   @override
   int get hashCode => Object.hash(DividerBlock, id, raw, isComplete);
