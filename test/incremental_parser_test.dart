@@ -192,7 +192,7 @@ Intro with **bold** and [link](https://pub.dev).
 
     test('keeps loose lists inside a single ListBlock', () {
       final parser = IncrementalMarkdownParser();
-      parser.append('- one\n\n- two\n\nParagraph');
+      parser.append('- one\n\n- two\n\nParagraph\n');
       expect(parser.frozenCount, 1);
       final list = parser.frozenBlocks.first as ListBlock;
       expect(list.items, hasLength(2));
@@ -204,6 +204,57 @@ Intro with **bold** and [link](https://pub.dev).
       expect(parser.frozenCount, 2);
       expect((parser.frozenBlocks[0] as HeadingBlock).level, 1);
       expect((parser.frozenBlocks[1] as HeadingBlock).level, 2);
+    });
+
+    test('a setext underline and a late delimiter row are not lost by freezing early', () {
+      final parser = IncrementalMarkdownParser()..append('Title\n');
+      expect(parser.frozenCount, 0);
+      parser.append('---\n');
+      expect(parser.frozenBlocks.single, isA<HeadingBlock>());
+      parser
+        ..clear()
+        ..append('a | b\n')
+        ..append('--|--\n');
+      expect(parser.blocks.single, isA<TableBlock>());
+    });
+
+    test('keeps a fenced block inside its list item', () {
+      final parser = IncrementalMarkdownParser()
+        ..setText('- run:\n\n  ```sh\n  ls\n\n  - x\n  ```\n\n- done\n', isComplete: true);
+      final list = parser.blocks.single as ListBlock;
+      expect(list.items, hasLength(2));
+      expect((list.items.first.children.single as CodeBlock).code, 'ls\n\n- x');
+    });
+
+    test('numbers nested lists by level', () {
+      final parser = IncrementalMarkdownParser()..setText('1. a\n   - b\n2. c\n', isComplete: true);
+      final items = (parser.blocks.single as ListBlock).items;
+      expect(items.map((i) => i.number), [1, null, 2]);
+      expect(items.map((i) => i.indent), [0, 1, 0]);
+    });
+
+    test('follows lazy continuation lines', () {
+      final parser = IncrementalMarkdownParser()..setText('> a\nb\n\n- c\nd\n', isComplete: true);
+      expect((parser.blocks[0] as BlockquoteBlock).children.single.raw, 'a\nb');
+      expect((parser.blocks[1] as ListBlock).items.single.spans.single.plainText, 'c\nd');
+    });
+
+    test('a year at the start of a line does not start a list', () {
+      final parser = IncrementalMarkdownParser()..setText('born in\n1986. A', isComplete: true);
+      expect(parser.blocks.single, isA<ParagraphBlock>());
+    });
+
+    test('does not show half a marker while streaming', () {
+      for (final marker in ['-', '#', '1.', '``', '> ', '=']) {
+        final parser = IncrementalMarkdownParser()..append('text\n$marker');
+        expect((parser.blocks.single as ParagraphBlock).spans.single.plainText, 'text');
+        parser.complete();
+        expect(parser.rawText, 'text\n$marker');
+      }
+      final code = IncrementalMarkdownParser()..append('```\nx\n``');
+      expect((code.blocks.single as CodeBlock).code, 'x');
+      final table = IncrementalMarkdownParser()..append('| a | b |');
+      expect(table.blocks.single, isA<TableBlock>());
     });
   });
 }

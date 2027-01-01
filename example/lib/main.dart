@@ -171,8 +171,7 @@ class _ToolCallCard extends StatelessWidget {
         final decoded = jsonDecode(block.code);
         if (decoded is Map<String, dynamic>) {
           title = decoded['name']?.toString() ?? title;
-          subtitle =
-              'env: ${decoded['environment'] ?? '-'} • status: ${decoded['status'] ?? '-'}';
+          subtitle = 'env: ${decoded['environment'] ?? '-'} • status: ${decoded['status'] ?? '-'}';
         }
       } on FormatException {
         // Keep raw payload text while streaming or for non-JSON payloads.

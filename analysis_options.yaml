@@ -5,19 +5,21 @@ analyzer:
     strict-casts: true
     strict-inference: true
     strict-raw-types: true
+  exclude:
+    - build/**
 
 linter:
   rules:
-    avoid_dynamic_calls: true
-    avoid_redundant_argument_values: true
-    cancel_subscriptions: true
-    close_sinks: true
-    directives_ordering: true
-    prefer_const_constructors: true
-    prefer_const_declarations: true
-    prefer_final_locals: true
-    prefer_single_quotes: true
-    require_trailing_commas: true
-    sort_child_properties_last: true
-    unawaited_futures: true
-    use_super_parameters: true
+    - always_declare_return_types
+    - avoid_dynamic_calls
+    - avoid_print
+    - cancel_subscriptions
+    - close_sinks
+    - prefer_final_locals
+    - prefer_single_quotes
+    - public_member_api_docs
+    - unawaited_futures
+    - unnecessary_lambdas
+
+formatter:
+  page_width: 100

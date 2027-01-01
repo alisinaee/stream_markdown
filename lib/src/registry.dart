@@ -21,8 +21,7 @@ class MarkdownBlockRegistry {
     Map<String, MarkdownCustomBlockBuilder>? builders,
   }) : _builders = <String, MarkdownCustomBlockBuilder>{
           if (builders != null)
-            for (final entry in builders.entries)
-              _normalizeTag(entry.key): entry.value,
+            for (final entry in builders.entries) _normalizeTag(entry.key): entry.value,
         };
 
   final Map<String, MarkdownCustomBlockBuilder> _builders;
@@ -44,8 +43,7 @@ class MarkdownBlockRegistry {
   bool hasBuilder(String tag) => _builders.containsKey(_normalizeTag(tag));
 
   /// Looks up the custom builder for [tag], or returns `null`.
-  MarkdownCustomBlockBuilder? builderFor(String tag) =>
-      _builders[_normalizeTag(tag)];
+  MarkdownCustomBlockBuilder? builderFor(String tag) => _builders[_normalizeTag(tag)];
 
   /// Creates a new registry combining this registry with [other].
   ///

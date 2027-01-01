@@ -131,23 +131,62 @@ void main() {
           PlainTextToken('Visit Docs'),
         ],
       );
-      // Lone trailing markers stay plain text without empty style tokens.
+      // A lone marker at the end is hidden while streaming, and literal when the text is final.
       expect(
         parseInlineSpans('trailing `'),
-        const <InlineSpanToken>[PlainTextToken('trailing `')],
+        const <InlineSpanToken>[PlainTextToken('trailing ')],
       );
       expect(
         parseInlineSpans('trailing **'),
-        const <InlineSpanToken>[PlainTextToken('trailing **')],
+        const <InlineSpanToken>[PlainTextToken('trailing ')],
       );
     });
 
+    test('keeps unclosed markers as text when not streaming', () {
+      for (final text in ['trailing `', 'trailing **', 'use **kwargs', 'a [note', 'x <https://a']) {
+        expect(parseInlineSpans(text, streaming: false), <InlineSpanToken>[PlainTextToken(text)]);
+      }
+    });
+
+    test('no prefix of a streamed sentence shows a raw marker', () {
+      const sample = 'A **bold *and italic*** then ~~gone~~, `code`, ``a ` b``, '
+          '[docs](https://pub.dev/(x)), ![logo](a.png) &amp; <https://dart.dev> __end__';
+      for (var i = 0; i <= sample.length; i++) {
+        final shown = parseInlineSpans(sample.substring(0, i)).map(_visible).join();
+        expect(shown, isNot(matches(RegExp(r'[*~\[\]<]|\]\(|__|&a'))),
+            reason: sample.substring(0, i));
+      }
+    });
+
+    test('handles the marks an LLM writes', () {
+      List<InlineSpanToken> parse(String text) => parseInlineSpans(text, streaming: false);
+      expect(parse('a_b_c'), const [PlainTextToken('a_b_c')]);
+      expect(parse('one  \ntwo\\\nthree'), const [PlainTextToken('one\ntwo\nthree')]);
+      expect(parse('&lt;&#x1F680;&gt; &nope;'), const [PlainTextToken('<🚀> &nope;')]);
+      expect(parse('![alt](a.png "t")'), const [ImageToken(alt: 'alt', url: 'a.png')]);
+      expect((parse('[a [b] c](<u v>)').single as LinkToken).url, 'u v');
+      expect((parse('<a@b.co>').single as LinkToken).url, 'mailto:a@b.co');
+      final bare = parse('see https://a.com/x_(y).')[1] as LinkToken;
+      expect(bare.url, 'https://a.com/x_(y)');
+      expect((parse('www.dart.dev')[0] as LinkToken).url, 'http://www.dart.dev');
+    });
+
     test('never throws across arbitrary char-by-char prefixes', () {
-      const sample =
-          r'**bold _italic `code` ~~strike~~ [link](https://a.b/c_(d)) \**`~~[';
+      const sample = r'**bold _italic `code` ~~strike~~ [link](https://a.b/c_(d)) \**`~~[';
       for (var i = 0; i <= sample.length; i++) {
         expect(() => parseInlineSpans(sample.substring(0, i)), returnsNormally);
       }
     });
   });
 }
+
+/// The text a reader sees outside code spans.
+String _visible(InlineSpanToken token) => switch (token) {
+      InlineCodeToken() => '',
+      BoldToken(:final children) ||
+      ItalicToken(:final children) ||
+      StrikethroughToken(:final children) ||
+      LinkToken(:final children) =>
+        children.map(_visible).join(),
+      _ => token.plainText,
+    };

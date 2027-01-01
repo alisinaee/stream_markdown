@@ -3,8 +3,10 @@ import 'package:flutter/foundation.dart';
 import 'incremental_parser.dart';
 import 'models.dart';
 
-/// Controller that drives a [StreamingMarkdownView] by buffering incoming
-/// Markdown chunks and exposing incrementally parsed blocks.
+/// Holds the Markdown of one message and tells a [StreamingMarkdownView] when it changes.
+///
+/// After [dispose], calls that would change the text do nothing, so a stream that is still running
+/// cannot throw.
 class StreamingMarkdownController extends ChangeNotifier {
   /// Creates a controller optionally pre-populated with [initialText].
   ///
@@ -22,6 +24,7 @@ class StreamingMarkdownController extends ChangeNotifier {
 
   final IncrementalMarkdownParser _parser;
   bool _isStreaming = false;
+  bool _disposed = false;
 
   /// All parsed blocks ([frozenBlocks] followed by [activeBlocks]).
   List<MarkdownBlock> get blocks => _parser.blocks;
@@ -43,7 +46,7 @@ class StreamingMarkdownController extends ChangeNotifier {
 
   /// Appends [chunk] to the Markdown stream and notifies listeners.
   void append(String chunk) {
-    if (chunk.isEmpty) {
+    if (_disposed || chunk.isEmpty) {
       return;
     }
     _isStreaming = true;
@@ -55,6 +58,9 @@ class StreamingMarkdownController extends ChangeNotifier {
   ///
   /// Set [isComplete] to `true` to finalize all blocks immediately.
   void setText(String text, {bool isComplete = false}) {
+    if (_disposed) {
+      return;
+    }
     _parser.setText(text, isComplete: isComplete);
     _isStreaming = text.isNotEmpty && !isComplete;
     notifyListeners();
@@ -62,7 +68,7 @@ class StreamingMarkdownController extends ChangeNotifier {
 
   /// Marks the stream as finished, freezing all remaining active blocks.
   void complete() {
-    if (!_isStreaming && _parser.isCompleted) {
+    if (_disposed || (!_isStreaming && _parser.isCompleted)) {
       return;
     }
     _parser.complete();
@@ -72,8 +78,17 @@ class StreamingMarkdownController extends ChangeNotifier {
 
   /// Clears all parsed blocks and raw text, resetting the stream state.
   void clear() {
+    if (_disposed) {
+      return;
+    }
     _parser.clear();
     _isStreaming = false;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }
