@@ -1,95 +1,184 @@
-# stream_markdown
+<h1 align="center">stream_markdown</h1>
 
-An incremental streaming Markdown renderer for Flutter with zero third-party runtime dependencies.
+<p align="center">
+  <b>Markdown that stays readable while your LLM is still writing it.</b><br>
+  A Flutter widget that freezes finished blocks and only works on the end of the text.
+</p>
 
-Designed for LLM token streams and generative UI (GenUI) surfaces, `stream_markdown` freezes completed blocks as they finish and only re-parses the active trailing buffer on each appended chunk. Unclosed code fences, incomplete tables, and partial inline formatting delimiters render gracefully without flickering or throwing.
+<p align="center">
+  <a href="https://pub.dev/packages/stream_markdown"><img src="https://img.shields.io/pub/v/stream_markdown?label=pub&color=DB2777" alt="pub version"></a>
+  <a href="https://pub.dev/packages/stream_markdown/score"><img src="https://img.shields.io/pub/points/stream_markdown" alt="pub points"></a>
+  <a href="https://pub.dev/packages/stream_markdown/score"><img src="https://img.shields.io/pub/likes/stream_markdown" alt="pub likes"></a>
+  <a href="https://github.com/alisinaee/stream_markdown/actions/workflows/ci.yml"><img src="https://github.com/alisinaee/stream_markdown/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/platforms-android%20%7C%20ios%20%7C%20web%20%7C%20macos%20%7C%20windows%20%7C%20linux-blue" alt="platforms">
+  <a href="https://github.com/alisinaee/stream_markdown/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+  <a href="https://alisinaee.github.io/packages/"><img src="https://img.shields.io/badge/more%20packages-Ali%20Sinaee-DB2777?logo=dart&logoColor=white" alt="More Flutter & Dart packages by Ali Sinaee"></a>
+</p>
 
-## Features
+<p align="center">
+  <b><a href="https://github.com/alisinaee/stream_markdown/blob/main/example/lib/main.dart">Example app</a></b>
+  &nbsp;&middot;&nbsp;
+  <b><a href="https://alisinaee.github.io/packages/">More Flutter packages</a></b>
+</p>
 
-- **Incremental block freezing**: Completed blocks are assigned stable IDs and frozen permanently; only the active tail is re-parsed and rebuilt.
-- **Tolerant inline parsing**: Handles plain text, **bold**, *italic*, ~~strikethrough~~, `` `inline code` ``, and `[links](https://...)` safely even when delimiters are still unclosed mid-stream.
-- **Full block hierarchy**: Sealed `MarkdownBlock` types for headings, paragraphs, fenced code blocks, lists (ordered, unordered, task), blockquotes, tables, and dividers.
-- **Built-in copyable code blocks**: Displays a language badge, streaming indicator, horizontal scrolling, and a Copy button wired to `Clipboard.setData` plus an optional `onCopy` callback.
-- **GenUI custom blocks**: Register interactive Flutter widget builders keyed by fenced code block language/tag (for example ```` ```tool ```` or ```` ```card ````) via `MarkdownBlockRegistry`.
-- **Themeable**: Configure typography, colors, spacing, and borders through `StreamingMarkdownTheme` (a Material `ThemeExtension`).
-- **Pure Flutter SDK**: No external runtime dependencies; works across Android, iOS, Linux, macOS, Web, and Windows.
+## Why
 
-## Installation
+An answer from an LLM arrives a few characters at a time.
 
-Add `stream_markdown` to your `pubspec.yaml`:
+| While it arrives | Parsing the whole text each time | With this package |
+| --- | --- | --- |
+| Work per chunk | Grows with the message | Stays on the last block |
+| `**bol` | Raw asterisks, then a jump | Bold at once |
+| Finished blocks | Built again | Built once |
 
-```yaml
-dependencies:
-  stream_markdown: ^0.1.0
-```
+## Contents
+
+- [Quick start](#quick-start)
+- [Recipes](#recipes)
+- [What it reads](#what-it-reads)
+- [Speed](#speed)
+- [Troubleshooting](#troubleshooting)
+- [What is tested](#what-is-tested)
 
 ## Quick start
 
-```dart
-import 'package:flutter/material.dart';
-import 'package:stream_markdown/stream_markdown.dart';
-
-class ChatMessage extends StatefulWidget {
-  const ChatMessage({super.key});
-
-  @override
-  State<ChatMessage> createState() => _ChatMessageState();
-}
-
-class _ChatMessageState extends State<ChatMessage> {
-  final _controller = StreamingMarkdownController();
-  late final _registry = MarkdownBlockRegistry(
-    builders: {
-      'tool': (context, block, theme) => Card(
-        child: ListTile(
-          leading: const Icon(Icons.build_rounded),
-          title: const Text('Tool Call'),
-          subtitle: Text(block.code),
-        ),
-      ),
-    },
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.append('# Hello\n\nStreaming **bold** and ');
-    _controller.append('```dart\nvoid main() => print("hi");\n```\n');
-    _controller.complete();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamingMarkdownView(
-      controller: _controller,
-      registry: _registry,
-      onCopy: (code) => debugPrint('Copied ${code.length} chars'),
-      onLinkTap: (url) => debugPrint('Tapped $url'),
-    );
-  }
-}
+```bash
+flutter pub add stream_markdown
 ```
 
-## How incremental freezing works
+```dart
+final controller = StreamingMarkdownController();
 
-When you call `controller.append(chunk)`:
+// In your widget tree. The view does not scroll by itself.
+SingleChildScrollView(child: StreamingMarkdownView(controller: controller));
 
-1. New text is normalized (CRLF → LF, handling split `\r`/`\n` across chunks) and appended to the active tail buffer.
-2. Only the active tail buffer is parsed into blocks.
-3. Completed leading blocks (terminated headings, dividers, blank-line-separated paragraphs, closed code fences, blockquotes, lists, and tables followed by a new block) are promoted to `frozenBlocks` and never re-parsed.
-4. `StreamingMarkdownView` caches frozen block widgets by `block.id`, rebuilding only the active trailing block(s).
-5. Calling `controller.complete()` finalizes all remaining active blocks.
+// As text arrives, then once at the end.
+controller.append(chunk);
+controller.complete();
+```
 
-## Example
+Dispose the controller with your widget.
 
-See [example/lib/main.dart](example/lib/main.dart) for a runnable demo simulating chunked LLM streaming with headings, a table, a copyable Dart snippet, and a custom ```` ```tool ```` GenUI card.
+## Recipes
 
-## License
+### Connect a stream from an LLM API
 
-MIT License. Copyright (c) 2026 Ali Sinaee.
+```dart
+final subscription = tokens.listen(
+  controller.append,
+  onDone: controller.complete,
+  onError: (Object error) => controller.complete(),
+);
+```
+
+`tokens` is a `Stream<String>` from your API client. Cancel the subscription in `dispose`.
+
+### Show a tool call as a card
+
+```dart
+final registry = MarkdownBlockRegistry(
+  builders: {
+    'tool': (context, block, theme) {
+      if (!block.isComplete) return const LinearProgressIndicator();
+      return Card(child: ListTile(title: Text(block.code)));
+    },
+  },
+);
+
+StreamingMarkdownView(controller: controller, registry: registry);
+```
+
+The builder gets the text between ```` ```tool ```` and the closing fence. Parse JSON only when
+`isComplete` is true, and handle bad JSON: a stream can stop early. A builder that throws is
+reported, and the block is shown as code.
+
+### Use your own code block
+
+```dart
+StreamingMarkdownView(
+  controller: controller,
+  codeBlockBuilder: (context, block, theme) => Text(block.code, style: theme.codeBlockStyle),
+);
+```
+
+### Change the theme
+
+```dart
+ThemeData(
+  extensions: [
+    StreamingMarkdownTheme.fromTheme(ThemeData()).copyWith(blockSpacing: 16),
+  ],
+);
+```
+
+### Keep the chat at the end
+
+```dart
+ListView(reverse: true, children: [StreamingMarkdownView(controller: controller)]);
+```
+
+A reversed list stays at the bottom while the text grows.
+
+### Copy and links
+
+```dart
+SelectionArea(
+  child: StreamingMarkdownView(
+    controller: controller,
+    onCopy: (code) => debugPrint('copied'),
+    onLinkTap: (url) => openIfSafe(url), // Your function.
+  ),
+);
+```
+
+The package opens no link by itself. `onLinkTap` gets every address as written, including
+`javascript:` and `data:`, so check it before you open it. Images are not loaded unless you pass
+`imageBuilder`; without it the alternative text is shown.
+
+## What it reads
+
+Headings, paragraphs, bulleted, numbered and task lists, quotes, pipe tables, fenced code,
+dividers, emphasis, `~~strikethrough~~`, code spans, links, images, `<autolinks>`, bare web
+addresses and common HTML entities.
+
+It is not a full CommonMark parser:
+
+- No HTML, reference links, footnotes or indented code blocks. They show as text.
+- Every line break is kept, as chat apps do.
+- Only common named entities are decoded. Numbered ones all work.
+
+## Speed
+
+A chunk is parsed together with the last block only. Median time for one append and one frame in a
+debug-mode widget test on an Apple M5 Pro (`flutter test tool/benchmark.dart`):
+
+| Message | Parse | Parse and frame | With a screen reader |
+| --- | --- | --- | --- |
+| 20 KB | 0.05 ms | about 1 ms | 6 to 8 ms |
+| 200 KB | 0.07 ms | about 3 ms | 70 to 95 ms |
+
+- With a screen reader on, Flutter updates semantics for the whole message, so time grows with it.
+- One very large block does not freeze until it ends. A 200 KB code block takes 1.4 to 2.2 ms to
+  parse per chunk, before layout.
+
+## Troubleshooting
+
+| Problem | Reason |
+| --- | --- |
+| A new builder in the registry is not used | Register all builders first, or pass a new registry |
+| The text does not scroll | Put the view in a scroll view |
+| A link does nothing | `onLinkTap` is not set |
+| The last characters appear late | A half written marker is hidden until the next chunk |
+
+## What is tested
+
+- Chunking: 16 documents cut at every place, one code unit at a time and 300 random ways, and 3000
+  random documents. The blocks always equal those from parsing at once.
+- Widgets: frozen blocks are not rebuilt, selection across blocks, right to left, large text, link
+  semantics, controller changes and disposal.
+
+Not tested yet: real devices and screen readers.
+
+## Contributing and license
+
+Issues and pull requests are welcome. MIT license.

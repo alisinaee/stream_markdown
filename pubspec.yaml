@@ -1,7 +1,9 @@
 name: stream_markdown
-description: Incremental streaming Markdown renderer for Flutter with frozen block caching, tolerant inline parsing, copyable code blocks, and GenUI custom block builders.
+description: >-
+  Streaming Markdown for Flutter. Shows LLM and AI chat answers as they arrive,
+  with code blocks, tables and your own widgets for tool calls.
 version: 0.1.0
-homepage: https://github.com/alisinaee/stream_markdown
+documentation: https://github.com/alisinaee/stream_markdown#readme
 repository: https://github.com/alisinaee/stream_markdown
 issue_tracker: https://github.com/alisinaee/stream_markdown/issues
 topics:
